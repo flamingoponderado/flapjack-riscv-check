@@ -7,7 +7,7 @@ moreLeanArgs = ["--tstack=400000"]
 [[require]]
 name = "Flapjack"
 git = "https://github.com/flamingoponderado/flapjack"
-rev = "main"
+rev = "034bb5a1ed0b757082768d5406206bd2f8e31b7c"
 
 # Lean extraction of the Sail RISC-V model, `LeanRV64D`.
 [[require]]
