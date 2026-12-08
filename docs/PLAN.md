@@ -4,7 +4,12 @@
 
 Flapjack proves Pancake-to-RISC-V compiler correctness against its port of the
 HOL4 L3 RISC-V model (`Flapjack.RiscV.L3`, through `riscvTarget` /
-`riscvNext := holThe ∘ NextRISCV`). That model has not been validated. The
+`riscvNext := holThe ∘ NextRISCV`). This project pins Flapjack to commit
+`034bb5a1` on its `riscv-im` branch. There the L3 model is cut down to the
+integer subset that riscv-zkvm models: floating point, atomics, CSR
+instructions, `FENCE_I`, privileged returns, page-table walks and the RV64
+word operations other than `ADDIW` are removed, and every compressed parcel
+decodes to `UnknownInstruction`. That model has not been validated. The
 goal here is to carry the guarantee over to the Sail RISC-V model
 (`LeanRV64D`), the RISC-V International golden model.
 
@@ -46,17 +51,26 @@ instructions (no compressed encodings):
     BEQ BNE BLT BGE BLTU BGEU JAL JALR
 
 **Tier 1 (the target):** these 37 instructions.
-**Tier 2:** the rest of RV64IM, then A (LR/SC needs the
-`load_reservation`/`match_reservation` axioms, so it is weaker).
+**Tier 2:** the other 15 instructions the pinned L3 model still has:
+
+    ADDIW SLTI SLTIU SLT LB LH LW DIVU MULH MULHSU REM REMU
+    FENCE ECALL EBREAK
+
+The A extension and the other RV64 word operations were tier 2 against
+Flapjack `main`, but the pinned L3 model no longer has them, so there is
+nothing to relate.
 
 **Out of scope, with reasons:**
-- **F/D:** every floating-point primitive in `LeanRV64D/RiscvExtras.lean` is an
-  `axiom` (`riscv_f64Add`, ...), so nothing can be proved equal to L3's
-  `Rat`-based rendering. This is not a gap in the proof.
+- **F/D:** the pinned L3 model has no floating-point instructions. Against
+  Flapjack `main` it would not be provable either: every floating-point
+  primitive in `LeanRV64D/RiscvExtras.lean` is an `axiom` (`riscv_f64Add`,
+  ...), so nothing can be proved equal to L3's `Rat`-based rendering.
 - **Zicsr, traps, MMU, privilege:** L3 follows the old privileged spec
   (priv 1.7: `mstatus.VM`, `mcpuid`, `MRTS`, `ERET`), and Sail follows the
-  current one. Divergence is expected by construction. Machine-mode bare
-  execution is fixed by invariants instead of being related.
+  current one. Divergence is expected by construction. The pinned L3 model
+  has no CSR instructions, but its state still carries the priv-1.7 fields
+  (`mstatus.VM`, `mcpuid`). Machine-mode bare execution is fixed by
+  invariants instead of being related.
 
 ## The statements
 
@@ -144,7 +158,13 @@ Each of these either becomes a side condition or is reported as a finding:
   never the umbrella. Split proofs by instruction family. Keep
   `--tstack=400000`.
 
-## Status (2026-10-05)
+## Status (2026-12-08)
+
+Moving Flapjack from `main` (`0496e86c`) to `riscv-im` (`034bb5a1`) needed one
+proof change: L3's `Shift` type lost its W constructors, so the catch-all case
+in the `Shift` case splits became unreachable and was removed
+(`Exec/Dispatch.lean`, and `scripts/gen-decode-dispatch.py` for
+`Decode/Dispatch.lean`). The theorems and their axioms are unchanged.
 
 Milestones 1–5 are done; see "Main theorems" in the README. Milestone 6, transferring
 Flapjack's top theorem, is still open (below). Milestone 7 (tier 2) has not been
