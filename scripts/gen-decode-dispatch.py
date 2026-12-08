@@ -9,7 +9,7 @@ gen = (root / "scripts/gen-decode-proofs.py").read_text()
 ns = {"__file__": str(root / "scripts/gen-decode-proofs.py")}
 exec(gen.split("for fam, items in FAM.items():")[0], ns)
 FAM = ns["FAM"]
-COMPLETE = {"Store", "Branch"}  # groups whose constructors are all tier 1
+COMPLETE = {"Store", "Branch", "Shift"}  # groups whose constructors are all tier 1
 
 def vars_(args):
     vs = []

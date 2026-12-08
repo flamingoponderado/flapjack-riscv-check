@@ -145,7 +145,6 @@ theorem exec_sim {s t} {D : BitVec 64 → Prop} (h : ExecPre s t) (hm : MemRel s
       obtain ⟨rd, rs1, sh⟩ := x
       simp only [toSail, Option.some.injEq] at hi; subst hi
       obtain ⟨v, hr, hl⟩ := srai_sim h.rel h.rv64 rd rs1 sh; exact post_of_write h hr hl
-    | _ => simp [toSail] at hi
   | ArithI a =>
     cases a with
     | ADDI x =>

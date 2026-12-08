@@ -91,7 +91,6 @@ theorem sail_decode_sim {t : SailState} (h : DecodeInv t) (i : Flapjack.RiscV.L3
       obtain ⟨rd, rs1, sh⟩ := x
       simp only [toSail, Option.some.injEq] at hi; subst hi
       exact dec_srai h rd rs1 sh
-    | _ => simp [toSail] at hi
   | MulDiv a =>
     cases a with
     | MUL x =>
@@ -251,7 +250,6 @@ theorem l3_decode_sim (i : Flapjack.RiscV.L3.instruction) (si : LeanRV64D.instru
     | SRAI x =>
       obtain ⟨rd, rs1, sh⟩ := x
       exact decode_encode_srai rd rs1 sh
-    | _ => simp [toSail] at hi
   | MulDiv a =>
     cases a with
     | MUL x =>
@@ -398,7 +396,6 @@ theorem encode_low_bits (i : Flapjack.RiscV.L3.instruction) (si : LeanRV64D.inst
       obtain ⟨rd, rs1, sh⟩ := x
       rw [enc_srai rd rs1 sh]
       omega
-    | _ => simp [toSail] at hi
   | MulDiv a =>
     cases a with
     | MUL x =>
