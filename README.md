@@ -3,8 +3,12 @@
 Lean 4 project comparing two RISC-V semantics:
 
 - **Flapjack's L3 model** (`Flapjack.RiscV.L3`, from
-  [flamingoponderado/flapjack](https://github.com/flamingoponderado/flapjack) `main`).
-  This is a port of the HOL4 L3 RISC-V model. Flapjack's Pancake-to-RISC-V
+  [flamingoponderado/flapjack](https://github.com/flamingoponderado/flapjack),
+  pinned to commit `034bb5a1` on the `riscv-im` branch).
+  This is a port of the HOL4 L3 RISC-V model. On that branch it is cut down to
+  the integer subset that riscv-zkvm models: no floating point, atomics, CSRs,
+  privileged returns, page-table walks or compressed instructions, and of the
+  RV64 word operations only `ADDIW` remains. Flapjack's Pancake-to-RISC-V
   compiler correctness theorem is stated against it.
 - **The Sail RISC-V model** (`LeanRV64D`, from
   [flamingoponderado/sail-riscv-lean](https://github.com/flamingoponderado/sail-riscv-lean) `main`).
@@ -36,10 +40,13 @@ approach is in [`docs/PLAN.md`](docs/PLAN.md).
 >   - `mstatus.MIE = 0` (no interrupts);
 >   - the PC 4-aligned.
 > - **Not covered:**
->   - floating point (every Sail FP primitive is an uninterpreted `axiom`);
+>   - floating point (every Sail FP primitive is an uninterpreted `axiom`;
+>     the pinned L3 model no longer has FP instructions at all);
 >   - CSRs, traps, privilege changes and virtual memory (L3 follows the old
->     privileged spec 1.7);
->   - atomics, and RV64IM instructions outside Flapjack's set.
+>     privileged spec 1.7, and the pinned L3 model drops most of this);
+>   - atomics and the RV64 word operations other than `ADDIW` (both removed
+>     from the pinned L3 model), and RV64IM instructions outside Flapjack's
+>     set.
 > - **Flapjack's compiler theorem has not yet been transferred to Sail.**
 >
 > Details are in [`docs/PLAN.md`](docs/PLAN.md).
@@ -108,8 +115,10 @@ lake exe cache get   # Mathlib oleans (Flapjack depends on Mathlib)
 lake build
 ```
 
-Both dependencies track `main`. `lake-manifest.json` pins the exact commits;
-run `lake update` to move them.
+Flapjack is pinned to commit `034bb5a1` (its `riscv-im` branch) in
+`lakefile.toml`; move it by editing `rev` there. Sail RISC-V tracks `main`.
+`lake-manifest.json` pins the exact commits; `lake update Lean_RV64D` moves
+the Sail model. Lean is `v4.33.1`, the same as the pinned Flapjack.
 
 ## License
 
